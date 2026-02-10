@@ -1,5 +1,11 @@
 # AgroPredict
 
+
+
+##Visão do Produto
+
+O AgroPredict é um sistema especialista desenvolvido para produtores de maracujá e técnicos agrícolas que enfrentam dificuldades no diagnóstico de doenças e no cálculo correto das dosagens de defensivos agrícolas. A ferramenta utiliza o processamento de imagens para identificar doenças de forma imediata, gerando automaticamente um roteiro de aplicação com as dosagens corretas. Diferente dos métodos tradicionais, que são lentos e sujeitos a erros, otimizando a eficiencia química e a sustentabilidade fitossanitária da lavoura.
+
 **AgroPredict** é um projeto que aplica redes bayesianas para recomendar nutrientes essenciais ao solo e prever a produtividade agrícola com base em variáveis como NPK, pH, umidade e temperatura.
 
 O artigo que fundamenta este projeto tem como título:
