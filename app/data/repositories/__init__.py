@@ -1,0 +1,3 @@
+from .doenca_repository import DoencaRepository
+from .produto_repository import ProdutoRepository
+from .receituario_repository import ReceituarioRepository

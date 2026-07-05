@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['fruit_brownspot', 'fruit_healthy', 'fruit_woodiness']
+
+roboflow:
+  workspace: wassim-henia
+  project: makerere-passion-fruit-disease-detection
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/wassim-henia/makerere-passion-fruit-disease-detection/dataset/1

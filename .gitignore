@@ -1,0 +1,81 @@
+# Ambiente virtual
+venv/
+env/
+ENV/
+.venv
+
+# Pesos do modelo (muito grandes para Git)
+*.pt
+weights/
+runs/
+
+# Dados brutos (podem ser muito grandes)
+data/raw/
+data/processed/
+
+# Arquivos de cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribuições / empacos
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+!app/buildozer.spec
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Ambiente IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente (contém API keys)
+.env
+.env.local
+
+# Predições e resultados temporários
+predictions/
+
+# Banco de dados SQLite
+*.db
+
+# Receituários gerados localmente
+app/data/local/
+
+# Imagens do dataset (baixar via Roboflow — ver README)
+data/train/
+data/valid/
+data/test/
+
+# Cache de labels gerado pelo YOLO
+*.cache
+
+# Planilha de controle pessoal
+*.xlsx

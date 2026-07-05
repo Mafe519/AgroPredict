@@ -1,0 +1,11 @@
+ultralytics
+roboflow
+python-dotenv
+opencv-python
+matplotlib
+fastapi
+uvicorn
+python-multipart
+torch
+torchvision
+toraudio

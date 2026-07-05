@@ -1,0 +1,140 @@
+import sys
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.responses import JSONResponse
+from ultralytics import YOLO
+import numpy as np
+import io
+from PIL import Image
+
+# Adiciona o diretório app ao path para acessar o banco de dados
+APP_DIR = Path(__file__).parent.parent.parent / "app"
+sys.path.insert(0, str(APP_DIR.parent))
+
+from app.data.database.seeds import seed
+from app.data.repositories import DoencaRepository, ProdutoRepository
+
+app = FastAPI(
+    title="API de Diagnóstico de Doenças do Maracujá",
+    version="2.0.0",
+)
+
+BASE_DIR = Path(__file__).parent.parent.parent
+MODEL_PATH = BASE_DIR / "runs" / "train_passion_fruit-3" / "weights" / "best.pt"
+
+model = None
+doenca_repo = DoencaRepository()
+produto_repo = ProdutoRepository()
+
+TRADUCOES = {
+    "fruit_brownspot": "Mancha Parda",
+    "fruit_woodiness": "Endurecimento dos Frutos",
+    "fruit_healthy":   "Fruto Saudável",
+}
+
+
+@app.on_event("startup")
+async def startup():
+    global model
+    seed()
+    try:
+        model = YOLO(str(MODEL_PATH))
+        print(f"Modelo carregado: {MODEL_PATH}")
+    except Exception as e:
+        print(f"Aviso: modelo não carregado — {e}")
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok", "model_loaded": model is not None}
+
+
+@app.post("/predict/")
+async def predict_image(file: UploadFile = File(...)):
+    if model is None:
+        raise HTTPException(status_code=503, detail="Modelo não carregado.")
+
+    contents = await file.read()
+    try:
+        image = Image.open(io.BytesIO(contents)).convert("RGB")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Arquivo de imagem inválido.")
+
+    img_array = np.array(image)
+    results = model.predict(img_array, conf=0.25, iou=0.45, imgsz=640, agnostic_nms=True)
+
+    predictions = []
+    for r in results:
+        for box in r.boxes:
+            cls_id = int(box.cls[0])
+            conf = float(box.conf[0])
+            classe = model.names[cls_id]
+            doenca = doenca_repo.get_by_classe(classe)
+
+            pred = {
+                "classe": classe,
+                "nome_comum": TRADUCOES.get(classe, classe),
+                "confianca": round(conf, 4),
+                "bbox": box.xyxy[0].tolist(),
+                "doenca_id": doenca.id if doenca else None,
+            }
+            predictions.append(pred)
+
+    # Se não detectou nada, retorna "saudável" com confiança 1.0
+    if not predictions:
+        doenca_saudavel = doenca_repo.get_by_classe("fruit_healthy")
+        predictions.append({
+            "classe": "fruit_healthy",
+            "nome_comum": "Fruto Saudável",
+            "confianca": 1.0,
+            "bbox": None,
+            "doenca_id": doenca_saudavel.id if doenca_saudavel else None,
+        })
+
+    return JSONResponse(content={
+        "filename": file.filename,
+        "predictions": predictions,
+    })
+
+
+@app.get("/doencas/{classe}/info")
+async def get_doenca_info(classe: str):
+    doenca = doenca_repo.get_by_classe(classe)
+    if doenca is None:
+        raise HTTPException(status_code=404, detail="Doença não encontrada.")
+    return {
+        "id": doenca.id,
+        "classe_modelo": doenca.classe_modelo,
+        "nome_comum": doenca.nome_comum,
+        "nome_cientifico": doenca.nome_cientifico,
+        "descricao": doenca.descricao,
+        "sintomas": doenca.sintomas,
+        "impactos": doenca.impactos,
+        "recomendacoes": doenca.recomendacoes,
+    }
+
+
+@app.get("/doencas/{doenca_id}/produtos")
+async def get_produtos_por_doenca(doenca_id: int):
+    produtos = produto_repo.list_by_doenca(doenca_id)
+    return {
+        "doenca_id": doenca_id,
+        "total": len(produtos),
+        "produtos": [
+            {
+                "id": p.id,
+                "nome_comercial": p.nome_comercial,
+                "ingrediente_ativo": p.ingrediente_ativo,
+                "grupo_quimico": p.grupo_quimico,
+                "dose_valor": p.dose_valor,
+                "dose_unidade": p.dose_unidade,
+                "vol_calda": p.vol_calda,
+                "num_aplicacoes": p.num_aplicacoes,
+                "intervalo_seguranca": p.intervalo_seguranca,
+                "observacoes": p.observacoes,
+            }
+            for p in produtos
+        ],
+    }
