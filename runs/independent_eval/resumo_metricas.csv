@@ -1,0 +1,17 @@
+modelo,subconjunto,classe,precisao,recall,f1,map50,map50_95
+Treino 1 (Baseline),val,todas,0.9553,0.8503,0.8998,0.9080,0.7580
+Treino 1 (Baseline),val,fruit_brownspot,0.9649,0.8952,0.9287,0.9299,0.7055
+Treino 1 (Baseline),val,fruit_healthy,0.9666,0.7885,0.8685,0.8788,0.7839
+Treino 1 (Baseline),val,fruit_woodiness,0.9344,0.8673,0.8996,0.9153,0.7845
+Treino 2 (Configuração Proposta),val,todas,0.9329,0.8039,0.8636,0.8564,0.7101
+Treino 2 (Configuração Proposta),val,fruit_brownspot,0.9369,0.8485,0.8905,0.8878,0.6842
+Treino 2 (Configuração Proposta),val,fruit_healthy,0.9330,0.7687,0.8429,0.8071,0.7231
+Treino 2 (Configuração Proposta),val,fruit_woodiness,0.9288,0.7945,0.8564,0.8741,0.7230
+Treino 1 (Baseline),test,todas,0.9321,0.8340,0.8803,0.8982,0.7417
+Treino 1 (Baseline),test,fruit_brownspot,0.8992,0.8667,0.8826,0.9348,0.7089
+Treino 1 (Baseline),test,fruit_healthy,0.9536,0.7625,0.8474,0.8498,0.7417
+Treino 1 (Baseline),test,fruit_woodiness,0.9437,0.8727,0.9068,0.9102,0.7745
+Treino 2 (Configuração Proposta),test,todas,0.9571,0.7634,0.8493,0.8452,0.6872
+Treino 2 (Configuração Proposta),test,fruit_brownspot,0.9583,0.8095,0.8777,0.8630,0.6663
+Treino 2 (Configuração Proposta),test,fruit_healthy,0.9768,0.6813,0.8027,0.7811,0.6693
+Treino 2 (Configuração Proposta),test,fruit_woodiness,0.9361,0.7995,0.8624,0.8915,0.7261

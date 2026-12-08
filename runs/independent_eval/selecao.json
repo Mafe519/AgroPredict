@@ -1,0 +1,9 @@
+{
+  "criterio": "maior mAP@0.5:0.95 na validação (291 fotografias)",
+  "map50_95_validacao": {
+    "Treino 1 (Baseline)": 0.758,
+    "Treino 2 (Configuração Proposta)": 0.7101
+  },
+  "modelo_selecionado": "Treino 1 (Baseline)",
+  "pesos": "C:\\doencas_maracuja\\runs\\train_baseline_grouped\\weights\\best.pt"
+}

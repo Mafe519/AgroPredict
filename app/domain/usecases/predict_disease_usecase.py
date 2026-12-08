@@ -41,7 +41,7 @@ class PredictDiseaseUseCase:
         predictions = data.get("predictions", [])
 
         if not predictions:
-            raise ValueError("Nenhuma predição retornada pela API.")
+            raise ValueError(data.get("mensagem") or "Nenhum fruto foi detectado na imagem.")
 
         # Pega a predição com maior confiança
         top = max(predictions, key=lambda p: p["confianca"])

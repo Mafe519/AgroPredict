@@ -130,6 +130,7 @@ class PreviewScreen(Screen):
 
     def _executar_analise(self):
         from ...services.api_service import APIService
+        from ...services.image_service import desenhar_deteccoes
         from ...data.repositories import DoencaRepository, ProdutoRepository
 
         try:
@@ -138,7 +139,10 @@ class PreviewScreen(Screen):
             predictions = resultado.get("predictions", [])
 
             if not predictions:
-                self._on_erro("Nenhuma predição retornada. Tente outra imagem.")
+                self._on_erro(
+                    resultado.get("mensagem") or "Nenhum fruto foi detectado. Tente outra foto.",
+                    titulo="Nenhum fruto detectado",
+                )
                 return
 
             top = max(predictions, key=lambda p: p["confianca"])
@@ -147,8 +151,9 @@ class PreviewScreen(Screen):
 
             doenca = doenca_repo.get_by_classe(top["classe"])
             produtos = produto_repo.list_by_doenca(doenca.id) if doenca else []
+            imagem_exibicao = desenhar_deteccoes(self.imagem_path, predictions, self.manager.temp_dir)
 
-            self._on_sucesso(top, doenca, produtos)
+            self._on_sucesso(top, doenca, produtos, imagem_exibicao)
 
         except Exception as e:
             self._on_erro(str(e))
@@ -164,7 +169,7 @@ class PreviewScreen(Screen):
             box.opacity = 0
 
     @mainthread
-    def _on_sucesso(self, top, doenca, produtos):
+    def _on_sucesso(self, top, doenca, produtos, imagem_exibicao):
         self._mostrar_carregando(False)
         result_screen = self.manager.get_screen("result")
         result_screen.carregar_resultado(
@@ -174,11 +179,12 @@ class PreviewScreen(Screen):
             confianca=top["confianca"],
             doenca=doenca,
             produtos=produtos,
+            imagem_exibicao=imagem_exibicao,
         )
         self.manager.current = "result"
 
     @mainthread
-    def _on_erro(self, mensagem: str):
+    def _on_erro(self, mensagem: str, titulo: str = "Erro na Análise"):
         self._mostrar_carregando(False)
         from kivymd.uix.dialog import (
             MDDialog, MDDialogHeadlineText, MDDialogSupportingText, MDDialogButtonContainer,
@@ -188,7 +194,7 @@ class PreviewScreen(Screen):
         btn = MDButton(style="text")
         btn.add_widget(MDButtonText(text="OK"))
         dialog = MDDialog(
-            MDDialogHeadlineText(text="Erro na Análise"),
+            MDDialogHeadlineText(text=titulo),
             MDDialogSupportingText(text=mensagem),
             MDDialogButtonContainer(btn),
         )

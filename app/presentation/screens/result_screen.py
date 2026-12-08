@@ -43,7 +43,7 @@ KV = """
                     md_bg_color: 0, 0, 0, 1
                     radius: [12]
                     AsyncImage:
-                        source: root.imagem_path
+                        source: root.imagem_exibicao or root.imagem_path
                         allow_stretch: True
                         keep_ratio: True
 
@@ -135,7 +135,8 @@ KV = """
                 MDBoxLayout:
                     size_hint_y: None
                     height: "56dp"
-                    opacity: 0 if root.is_saudavel else 1
+                    opacity: 1 if root.tem_produtos else 0
+                    disabled: not root.tem_produtos
 
                     MDButton:
                         style: "filled"
@@ -148,7 +149,7 @@ KV = """
                             icon: "file-document-edit"
 
                         MDButtonText:
-                            text: "Gerar Receituário Fitossanitário"
+                            text: "Ver Recomendação Técnica"
                             font_size: "15sp"
 
                 Widget:
@@ -204,13 +205,16 @@ class SecaoInfo(BoxLayout):
 
 class ResultScreen(Screen):
     imagem_path = StringProperty("")
+    imagem_exibicao = StringProperty("")
     nome_comum = StringProperty("")
     confianca = NumericProperty(0.0)
+    confianca_texto = StringProperty("0%")
     descricao = StringProperty("")
     sintomas = StringProperty("")
     impactos = StringProperty("")
     recomendacoes = StringProperty("")
     is_saudavel = BooleanProperty(False)
+    tem_produtos = BooleanProperty(False)
     icone_status = StringProperty("alert-circle")
     cor_status = ObjectProperty((0.8, 0.2, 0.1, 1))
 
@@ -218,19 +222,21 @@ class ResultScreen(Screen):
     _produtos = []
     _classe = ""
 
-    @property
-    def confianca_texto(self) -> str:
-        return f"{self.confianca * 100:.0f}%"
+    def on_confianca(self, instance, value):
+        pct = value * 100
+        self.confianca_texto = f"{pct:.2f}%".replace(".", ",")
 
-    def carregar_resultado(self, imagem_path, classe, nome_comum, confianca, doenca, produtos):
+    def carregar_resultado(self, imagem_path, classe, nome_comum, confianca, doenca, produtos, imagem_exibicao=""):
         self._classe = classe
         self._doenca = doenca
         self._produtos = produtos
 
+        self.imagem_exibicao = imagem_exibicao or ""
         self.imagem_path = imagem_path
         self.nome_comum = nome_comum
         self.confianca = confianca
         self.is_saudavel = (classe == "fruit_healthy")
+        self.tem_produtos = bool(doenca and produtos)
 
         if doenca:
             self.descricao = doenca.descricao or ""
@@ -263,7 +269,7 @@ class ResultScreen(Screen):
     def compartilhar(self):
         from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
         snackbar = MDSnackbar(
-            MDSnackbarText(text="Gere o receituário para compartilhar o PDF."),
+            MDSnackbarText(text="Gere o documento técnico para compartilhar o PDF."),
             y="24dp",
             pos_hint={"center_x": 0.5},
             size_hint_x=0.9,

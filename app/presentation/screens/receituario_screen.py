@@ -28,7 +28,7 @@ KV = """
                     icon: "arrow-left"
                     on_release: root.voltar()
             MDTopAppBarTitle:
-                text: "Receituário Fitossanitário"
+                text: "Recomendação Técnica"
 
         ScrollView:
             MDBoxLayout:
@@ -47,7 +47,7 @@ KV = """
                     md_bg_color: app.theme_cls.surfaceContainerHighestColor
 
                     MDLabel:
-                        text: "Produto Recomendado"
+                        text: "Produtos Registrados"
                         font_style: "Title"
                         role: "medium"
                         size_hint_y: None
@@ -99,7 +99,7 @@ KV = """
                     opacity: 0
 
                     MDLabel:
-                        text: "Resumo do Receituário"
+                        text: "Resumo da Recomendação"
                         font_style: "Title"
                         role: "medium"
                         size_hint_y: None
@@ -116,11 +116,19 @@ KV = """
                         valor: root.nome_produto
 
                     LinhaDado:
+                        rotulo: "Registro MAPA:"
+                        valor: root.registro_mapa
+
+                    LinhaDado:
                         rotulo: "Ingrediente Ativo:"
                         valor: root.ingrediente_ativo
 
                     LinhaDado:
-                        rotulo: "Dose:"
+                        rotulo: "Alvo na bula:"
+                        valor: root.alvo
+
+                    LinhaDado:
+                        rotulo: "Dose na bula:"
                         valor: root.dose_texto
 
                     LinhaDado:
@@ -136,7 +144,11 @@ KV = """
                         valor: root.num_aplicacoes
 
                     LinhaDado:
-                        rotulo: "Intervalo Segurança:"
+                        rotulo: "Intervalo entre aplicações:"
+                        valor: root.intervalo_aplicacoes
+
+                    LinhaDado:
+                        rotulo: "Intervalo de segurança:"
                         valor: root.intervalo_seguranca
 
                 # ── Botões de ação ─────────────────────────────────
@@ -237,7 +249,10 @@ class ReceituarioScreen(Screen):
     quantidade_calculada = StringProperty("Informe a área")
     vol_calda = StringProperty("")
     num_aplicacoes = StringProperty("")
+    intervalo_aplicacoes = StringProperty("")
     intervalo_seguranca = StringProperty("")
+    registro_mapa = StringProperty("")
+    alvo = StringProperty("")
 
     _doenca = None
     _produtos = []
@@ -292,7 +307,10 @@ class ReceituarioScreen(Screen):
         self.dose_texto = f"{produto.dose_valor} {produto.dose_unidade}" if produto.dose_valor else ""
         self.vol_calda = produto.vol_calda or ""
         self.num_aplicacoes = produto.num_aplicacoes or ""
+        self.intervalo_aplicacoes = produto.intervalo_aplicacoes or ""
         self.intervalo_seguranca = produto.intervalo_seguranca or ""
+        self.registro_mapa = produto.registro_mapa or ""
+        self.alvo = produto.alvo_cientifico or ""
         self.quantidade_calculada = "Informe a área"
         self._atualizar_quantidade()
 

@@ -1,0 +1,6 @@
+train: ../train_opt/images
+val:   ../valid_opt/images
+test:  ../test_opt/images
+
+nc: 3
+names: ['fruit_brownspot', 'fruit_healthy', 'fruit_woodiness']

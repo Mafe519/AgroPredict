@@ -37,4 +37,11 @@ class DoencaRepository:
             sintomas=row["sintomas"],
             impactos=row["impactos"],
             recomendacoes=row["recomendacoes"],
+            tipo_agente=row["tipo_agente"],
+            condicoes_favoraveis=row["condicoes_favoraveis"],
+            controle_cultural=row["controle_cultural"],
+            controle_quimico=row["controle_quimico"],
+            controle_biologico=row["controle_biologico"],
+            observacoes=row["observacoes"],
+            fonte=row["fonte"],
         )

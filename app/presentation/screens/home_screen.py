@@ -174,7 +174,7 @@ KV = """
 
                     InstrucaoItem:
                         numero: "4"
-                        texto: "Veja o diagnóstico e gere o receituário"
+                        texto: "Veja o diagnóstico e gere o documento técnico"
 
                 Widget:
                     size_hint_y: None

@@ -1,0 +1,7 @@
+path: C:\doencas_maracuja\data
+train: train/images
+val: valid_grp/images
+test: test_grp/images
+
+nc: 3
+names: ['fruit_brownspot', 'fruit_healthy', 'fruit_woodiness']

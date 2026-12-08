@@ -237,7 +237,7 @@ python src/models/train_v2.py
 Configurações do treinamento v2:
 - Modelo base: `yolo11n.pt`
 - Epochs: 100 | Batch: 4 | Imagem: 640×640
-- Augmentations: HSV, rotação, flip, Mosaic, MixUp, Copy-Paste
+- Augmentations: HSV, rotação, flip, Mosaic, MixUp
 - Scheduler: Cosine LR decay | Label Smoothing: 0.1
 
 Os resultados são salvos em `runs/train_maracuja_v2/`:

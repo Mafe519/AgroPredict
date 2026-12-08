@@ -4,10 +4,17 @@ env/
 ENV/
 .venv
 
-# Pesos do modelo (muito grandes para Git)
+# Pesos e resultados de treino
+# Só entram no repositório os resultados do experimento final do TCC
+# (Treino 1, Treino 2 e avaliação independente) e o best.pt de cada treino.
 *.pt
-weights/
-runs/
+runs/*
+!runs/train_baseline_grouped/
+!runs/train_grouped/
+!runs/independent_eval/
+runs/*/weights/*
+!runs/train_baseline_grouped/weights/best.pt
+!runs/train_grouped/weights/best.pt
 
 # Dados brutos (podem ser muito grandes)
 data/raw/
@@ -48,6 +55,7 @@ wheels/
 # Ambiente IDE
 .vscode/
 .idea/
+.claude/
 *.swp
 *.swo
 *~
@@ -73,6 +81,8 @@ app/data/local/
 data/train/
 data/valid/
 data/test/
+data/*_grp/
+data/*_opt/
 
 # Cache de labels gerado pelo YOLO
 *.cache

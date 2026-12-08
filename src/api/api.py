@@ -5,9 +5,8 @@ from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
 from ultralytics import YOLO
-import numpy as np
 import io
-from PIL import Image
+from PIL import Image, ImageOps
 
 # Adiciona o diretório app ao path para acessar o banco de dados
 APP_DIR = Path(__file__).parent.parent.parent / "app"
@@ -22,7 +21,7 @@ app = FastAPI(
 )
 
 BASE_DIR = Path(__file__).parent.parent.parent
-MODEL_PATH = BASE_DIR / "runs" / "train_passion_fruit-3" / "weights" / "best.pt"
+MODEL_PATH = BASE_DIR / "runs" / "train_baseline_grouped" / "weights" / "best.pt"
 
 model = None
 doenca_repo = DoencaRepository()
@@ -33,6 +32,11 @@ TRADUCOES = {
     "fruit_woodiness": "Endurecimento dos Frutos",
     "fruit_healthy":   "Fruto Saudável",
 }
+
+MENSAGEM_SEM_DETECCAO = (
+    "Nenhum fruto foi detectado na imagem. Tente outra foto, com o fruto "
+    "centralizado, nítido e bem iluminado."
+)
 
 
 @app.on_event("startup")
@@ -58,12 +62,12 @@ async def predict_image(file: UploadFile = File(...)):
 
     contents = await file.read()
     try:
-        image = Image.open(io.BytesIO(contents)).convert("RGB")
+        image = ImageOps.exif_transpose(Image.open(io.BytesIO(contents))).convert("RGB")
     except Exception:
         raise HTTPException(status_code=400, detail="Arquivo de imagem inválido.")
 
-    img_array = np.array(image)
-    results = model.predict(img_array, conf=0.25, iou=0.45, imgsz=640, agnostic_nms=True)
+    # A imagem é passada como PIL (RGB); um array NumPy seria interpretado como BGR pela Ultralytics.
+    results = model.predict(image, conf=0.25, iou=0.45, imgsz=640, agnostic_nms=True, verbose=False)
 
     predictions = []
     for r in results:
@@ -82,19 +86,11 @@ async def predict_image(file: UploadFile = File(...)):
             }
             predictions.append(pred)
 
-    # Se não detectou nada, retorna "saudável" com confiança 1.0
-    if not predictions:
-        doenca_saudavel = doenca_repo.get_by_classe("fruit_healthy")
-        predictions.append({
-            "classe": "fruit_healthy",
-            "nome_comum": "Fruto Saudável",
-            "confianca": 1.0,
-            "bbox": None,
-            "doenca_id": doenca_saudavel.id if doenca_saudavel else None,
-        })
-
+    # A ausência de detecção não indica fruto saudável: o fruto pode não ter sido localizado.
     return JSONResponse(content={
         "filename": file.filename,
+        "detectado": bool(predictions),
+        "mensagem": None if predictions else MENSAGEM_SEM_DETECCAO,
         "predictions": predictions,
     })
 
@@ -113,6 +109,10 @@ async def get_doenca_info(classe: str):
         "sintomas": doenca.sintomas,
         "impactos": doenca.impactos,
         "recomendacoes": doenca.recomendacoes,
+        "tipo_agente": doenca.tipo_agente,
+        "condicoes_favoraveis": doenca.condicoes_favoraveis,
+        "controle_cultural": doenca.controle_cultural,
+        "fonte": doenca.fonte,
     }
 
 
@@ -132,7 +132,13 @@ async def get_produtos_por_doenca(doenca_id: int):
                 "dose_unidade": p.dose_unidade,
                 "vol_calda": p.vol_calda,
                 "num_aplicacoes": p.num_aplicacoes,
+                "intervalo_aplicacoes": p.intervalo_aplicacoes,
                 "intervalo_seguranca": p.intervalo_seguranca,
+                "alvo_nome_comum": p.alvo_nome_comum,
+                "alvo_cientifico": p.alvo_cientifico,
+                "registro_mapa": p.registro_mapa,
+                "bula_versao": p.bula_versao,
+                "restricoes": p.restricoes,
                 "observacoes": p.observacoes,
             }
             for p in produtos
